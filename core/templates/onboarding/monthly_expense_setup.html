@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Monthly Setup</h2>
+<p>💰 Monthly Income: {{ monthly_income }}</p>
+<p>📆 Annual Expenses Total: {{ total_annual }}</p>
+<p>📤 Monthly Share of Annuals: {{ monthly_share }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  {% for label in monthly_labels %}
+    <label>{{ label.name }}</label>
+    <input type="number" step="0.01" name="label_{{ label.id }}" value="{{ label.expected_monthly }}">
+  {% endfor %}
+  <button type="submit">Finish Setup</button>
+</form>
+
+{% endblock content %}
+

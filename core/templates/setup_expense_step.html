@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+
+<h2>{{ group.name }}</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ formset.management_form }}
+  <table>
+    {% for form in formset %}
+      <tr>
+        <td>{{ form.instance.name }}</td>
+        <td>{{ form.expected_monthly }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  <button type="submit">Next</button>
+</form>
+{% endblock content %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Annual Expenses</h2>
+<form method="post">
+  {% csrf_token %}
+  {% for label in labels %}
+    <label>{{ label.name }}</label>
+    <input type="number" step="0.01" name="label_{{ label.id }}" value="{{ label.expected_monthly }}">
+  {% endfor %}
+  <button type="submit">Next</button>
+</form>
+
+{% endblock content %}

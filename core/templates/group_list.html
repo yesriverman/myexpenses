@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+
+{% for group in groups %}
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <span>{{ group.name }}</span>
+    <div class="card-body">
+      <h5>{{ group.name }}</h5>
+      <p>{{ group.description }}</p>
+      <a href="{% url 'group_edit' group.id %}" class="btn btn-sm btn-primary">Edit</a>
+      <a href="{% url 'group_delete' group.id %}" class="btn btn-sm btn-danger">Delete</a>
+    </div>
+    <div>
+      <a href="{% url 'move_group_up' group.pk %}" class="btn btn-sm btn-outline-secondary me-1">⬆️</a>
+      <a href="{% url 'move_group_down' group.pk %}" class="btn btn-sm btn-outline-secondary">⬇️</a>
+    </div>
+  </div>
+{% endfor %}
+{% comment %} {% for group in groups %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <h5>{{ group.name }}</h5>
+      <p>{{ group.description }}</p>
+      <a href="{% url 'group_edit' group.id %}" class="btn btn-sm btn-primary">Edit</a>
+      <a href="{% url 'group_delete' group.id %}" class="btn btn-sm btn-danger">Delete</a>
+    </div>
+  </div>
+{% endfor %} {% endcomment %}
+<a href="{% url 'group_create' %}" class="btn btn-success">Add New Group</a>
+{% endblock content %}
+
+
+{% comment %} {% extends 'base.html' %}
+{% block title %}My Groups{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    
+<h2 class="mb-4">📂 My Expense Groups</h2>
+<a class="btn btn-primary mb-3" href="{% url 'add_group' %}">Add New Group</a>
+</div>
+
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for group in groups %}
+
+<tr>
+    <td>{{ group.name }}</td>
+    <td>
+        <a href="{% url 'labels-by-group' group.id %}" class="btn btn-sm btn-outline-info">
+            View Labels
+        </a>
+    </td>
+</tr>
+
+
+        {% comment %} <tr>
+            <td>{{ group.name }}</td>
+            <td>{{ group.created_at|date:"Y-m-d H:i" }}</td>
+        </tr> 
+        {% empty %}
+        <tr>
+            <td colspan="2">No groups found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Button to trigger modal -->
+<button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+  ➕ Add New Group
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{% url 'group_list' %}">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addGroupModalLabel">Add New Group</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="groupName" class="form-label">Group Name</label>
+            <input type="text" class="form-control" id="groupName" name="name" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %} 
+{% endcomment %}

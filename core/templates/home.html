@@ -1,0 +1,452 @@
+<!-- setup_all_groups.html -->
+{% extends 'base.html' %}
+{% block title %}My Groups{% endblock %}
+{% block content %}
+
+<!-- home.html -->
+<div class="container mt-4">
+  <h2>Expenses for {{ selected_month }}/{{ selected_year }}</h2>
+
+<form method="get" class="row g-3 mb-4">
+  <div class="col-md-5">
+    <label>Start Date</label>
+    <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+  </div>
+  <div class="col-md-5">
+    <label>End Date</label>
+    <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button type="submit" class="btn btn-primary w-100">Filter</button>
+  </div>
+</form>
+
+<div class="row mb-4">
+  <div class="col-md-4"><div class="card text-bg-success"><div class="card-body"><h5>Income</h5><p>{{ total_income }} MAD</p></div></div></div>
+  <div class="col-md-4"><div class="card text-bg-danger"><div class="card-body"><h5>Expenses</h5><p>{{ total_expense }} MAD</p></div></div></div>
+  <div class="col-md-4">
+    <div class="card {% if balance >= 0 %}text-bg-primary{% else %}text-bg-warning{% endif %}">
+      <div class="card-body"><h5>Balance</h5><p>{{ balance }} MAD</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="accordion" id="expenseAccordion">
+  {% for label, data in grouped_expenses.items %}
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                data-bs-target="#collapse{{ forloop.counter }}" aria-expanded="false"
+                aria-controls="collapse{{ forloop.counter }}">
+          {{ label }} — <strong>{{ data.total }} MAD</strong> ({{ data.items|length }} items)
+        </button>
+      </h2>
+      <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse"
+           aria-labelledby="heading{{ forloop.counter }}" data-bs-parent="#expenseAccordion">
+        <div class="accordion-body">
+          <ul class="list-group">
+            {% for expense in data.items %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ expense.amount }} MAD
+                <span class="badge bg-secondary">{{ expense.date|date:"Y-m-d" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+<form method="post">
+  {% csrf_token %}
+  <ul class="list-group">
+    {% for group in groups %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ group.name }}
+        <div>
+          <button name="move_up" value="{{ group.id }}" class="btn btn-sm btn-outline-secondary">↑</button>
+          <button name="move_down" value="{{ group.id }}" class="btn btn-sm btn-outline-secondary">↓</button>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</form>
+
+</div>
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} 
+  <div class="card">
+    <div class="card-body">
+      <h5>Total: {{ total }} MAD</h5>
+    </div>
+  </div>
+
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Label</th>
+        <th>Amount</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expense in expenses %}
+        <tr>
+          <td>{{ expense.date|date:"Y-m-d" }}</td>
+          <td>
+            {% if expense.label and not expense.label.is_deleted %}
+              {{ expense.label.name }}
+            {% else %}
+              <span class="text-muted">(deleted label)</span>
+            {% endif %}
+          </td>
+          <td>{{ expense.amount }}</td>
+          <td>{{ expense.notes }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-center">No expenses found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div> 
+
+ {% endcomment %}
+
+{%endblock%}
+
+
+{% comment %} <div class="accordion" id="expenseAccordion">
+  {% for label, items in grouped_expenses.items %}
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                data-bs-target="#collapse{{ forloop.counter }}" aria-expanded="false"
+                aria-controls="collapse{{ forloop.counter }}">
+          {{ label }} ({{ items|length }} items)
+        </button>
+      </h2>
+      <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse"
+           aria-labelledby="heading{{ forloop.counter }}" data-bs-parent="#expenseAccordion">
+        <div class="accordion-body">
+          <ul class="list-group">
+            {% for expense in items %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ expense.name }} — {{ expense.amount }} {{ expense.currency }}
+                <span class="badge bg-secondary">{{ expense.date }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div> {% endcomment %}
+
+{% comment %} 
+<form method="post">
+  {% csrf_token %}
+  <div class="card mb-4">
+    <div class="card-body">
+      <label for="expected_income" class="form-label">💰 Expected Monthly Income</label>
+      <input type="number" step="0.01" name="expected_income" value="{{ expected_income }}" class="form-control mb-2">
+      <p><strong>📅 Annual Income:</strong> {{ annual_income }} MAD</p>
+      <p><strong>📆 Annual Expenses Total:</strong> {{ annual_total }} MAD</p>
+      <p><strong>📤 Monthly Share of Annuals:</strong> {{ monthly_share }} MAD</p>
+      <p><strong>💸 Total Monthly Expenses (excluding annuals):</strong> {{ total_monthly_expense }} MAD</p>
+      <p><strong>💸 net</strong>  {{ net_monthly }}  MAD</p>
+      
+
+{% if net_monthly < 0 %}
+  <p class="text-danger">⚠️ Your expenses exceed your income</p>
+{% else %}
+  <p class="text-success">✅ You're within budget</p>
+{% endif %}
+
+  </div>
+
+  {% for item in group_data %}
+    <div class="card mb-3">
+      <div class="card-header">
+
+        <div class="row mb-1">
+          <div class="col-md-4">
+            <input type="text" name="group_name_{{ item.group.id }}" value="{{ item.group.name }}" class="form-control w-75">
+          </div>
+          <div class="col-md-4">
+            <span class="badge bg-secondary">Total: {{ item.group_total }} MAD</span>
+          </div>
+          <div class="col-md-2">
+            <a class="btn btn-primary mb-3" href="{% url 'label_create' %}">Add New Label</a>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">💾 Save All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        {% for label in item.labels %}
+          <div class="row mb-1">
+            <div class="col-md-3">
+              <input type="text" name="label_name_{{ label.id }}" value="{{ label.name }}" class="form-control">
+            </div>
+            <div class="col-md-3">
+              
+              <input type="number" step="0.01" name="label_expense_{{ label.id }}" value="{{ label.expected_monthly }}" class="form-control">
+            </div>
+            <div class="col-md-3">
+              <!-- Delete Label Button -->
+              <a href="{% url 'label_delete' label.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+
+</form> {% endcomment %}
+
+{% comment %} <!-- Add Group Button -->
+<button type="button" class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+  ➕ Add New Group
+</button>
+
+<!-- Add Group Modal -->
+<div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" action="{% url 'group_create' %}">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addGroupModalLabel">Create New Group</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" name="name" class="form-control" placeholder="Group name" required>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Create</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div> {% endcomment %}
+
+
+{% comment %} 
+<!-- Add Label Button -->
+<button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#addLabelModal_{{ group.id }}">
+  ➕ Add Label
+</button>
+
+
+
+<!-- Add Label Modal -->
+<div class="modal fade" id="addLabelModal_{{ group.id }}" tabindex="-1" aria-labelledby="addLabelModalLabel_{{ group.id }}" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" action="{% url 'label_create' %}">
+      {% csrf_token %}
+      <input type="hidden" name="group_id" value="{{ group.id }}">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addLabelModalLabel_{{ group.id }}">Add Label to {{ group.name }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" name="name" class="form-control mb-2" placeholder="Label name" required>
+          <input type="number" step="0.01" name="expected_monthly" class="form-control" placeholder="Expected monthly expense">
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Add Label</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>  {% endcomment %}
+
+
+
+
+{% comment %} 
+
+<div class="card mb-4 {% if balance_ok %}border-success{% else %}border-danger{% endif %}">
+  <div class="card-body">
+    <h4>📊 Financial Summary</h4>
+    <p><strong>Monthly Income:</strong> {{ monthly_income }} MAD</p>
+    <p><strong>Annual Expenses Total:</strong> {{ total_annual }} MAD</p>
+    <p><strong>Monthly Share of Annuals:</strong> {{ monthly_share }} MAD</p>
+    <p><strong>Monthly Expenses (excluding annuals):</strong> {{ total_monthly_expense }} MAD</p>
+    <p><strong>Combined Monthly Load:</strong> {{ combined_total }} MAD</p>
+    <p>
+      {% if balance_ok %}
+        ✅ <span class="text-success">Good balance</span>
+      {% else %}
+        ⚠️ <span class="text-danger">Expenses exceed income</span>
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+{% for item in group_data %}
+  <div class="card mb-3 {% if item.is_annual %}border-info{% elif item.group_total > monthly_income %}border-danger{% else %}border-secondary{% endif %}">
+    <div class="card-header">
+      {{ item.group.name }}
+      {% if item.is_annual %}<span class="badge bg-info ms-2">Annual</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <p><strong>Group Total:</strong> {{ item.group_total }} MAD</p>
+      <table class="table">
+        <thead><tr><th>Label</th><th>Expected Monthly</th></tr></thead>
+        <tbody>
+          {% for label in item.labels %}
+          <tr>
+            <td>{{ label.name }}</td>
+            <td>{{ label.expected_monthly }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endfor %}
+
+
+
+<div class="card mb-4 {% if balance_ok %}border-success{% else %}border-danger{% endif %}">
+  <div class="card-body">
+    <h4>📊 Financial Summary</h4>
+    <p><strong>Monthly Income:</strong> {{ monthly_income }} MAD</p>
+    <p><strong>Annual Expenses:</strong> {{ total_annual }} MAD</p>
+    <p><strong>Monthly Share of Annuals:</strong> {{ monthly_share }} MAD</p>
+    <p><strong>Total Monthly Expenses:</strong> {{ total_monthly_expense }} MAD</p>
+    <p>
+      {% if balance_ok %}
+        ✅ <span class="text-success">Good balance</span>
+      {% else %}
+        ⚠️ <span class="text-danger">Expenses exceed income</span>
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+{% for item in group_data %}
+  <div class="card mb-3 {% if item.group_total > monthly_income %}border-danger{% else %}border-secondary{% endif %}">
+    <div class="card-header">{{ item.group.name }}</div>
+    <legend>
+        <input type="text" name="group_name_{{ group.id }}" value="{{ item.group.name }}">
+      </legend>
+      <button type="submit">Save Changes</button>
+    <div class="card-body">
+      <p><strong>Group Total:</strong> {{ item.group_total }} MAD</p>
+      <table class="table">
+        <thead><tr><th>Label</th><th>Expected Monthly</th></tr></thead>
+        <tbody>
+          {% for label in item.labels %}
+          <tr>
+            <td>{{ label.name }}</td>
+            <td>
+                <input type="text" name="label_name_{{ label.id }}" value="{{ label.name }}">
+              </td>
+            <td>
+                <input type="number" step="0.01" name="label_expense_{{ label.id }}" value="{{ label.expected_monthly }}">
+              </td>
+            <td>{{ label.expected_monthly }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endfor %}
+ <button type="submit">Save Changes</button>
+</form>  {% endcomment %}
+
+{% comment %} <h2>Customize Your Expense Groups</h2>
+
+<form method="post">
+  {% csrf_token %}
+  {% for group in groups %}
+    <fieldset style="margin-bottom: 2em;">
+      <legend>
+        <input type="text" name="group_name_{{ group.id }}" value="{{ group.name }}">
+      </legend>
+      
+      <table class="table table-strped table-hover">
+        <thead>
+          <tr>
+            <th>Label Name</th>
+            <th>Expected Monthly Expense</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for label in group.labels.all %}
+          
+            <tr>
+              <td>
+                <input type="text" name="label_name_{{ label.id }}" value="{{ label.name }}">
+              </td>
+              <td>
+                
+                <input type="number" step="0.01" name="label_expense_{{ label.id }}" value="{{ label.expected_monthly }}">
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </fieldset>
+  {% endfor %}
+
+  <button type="submit">Save Changes</button>
+</form> {% endcomment %}
+
+
+
+
+
+
+
+{% comment %} <!-- setup_all_groups.html -->
+
+<h2>Setup Your Expense Groups</h2> {% endcomment %}
+
+{% comment %} <form method="post">
+  {% csrf_token %}
+  {% for group in groups %}
+    <fieldset>
+      <legend>{{ group.name }}</legend>
+      <ul>
+        {% for label in group.labels.all %}
+          <li>
+            <input type="checkbox" name="label_{{ label.id }}" checked>
+            {{ label.name }}
+          </li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+  {% endfor %}
+  <button type="submit">Save Setup</button>
+</form> {% endcomment %}

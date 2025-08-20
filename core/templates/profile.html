@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">👤 Profile</h4>
+    </div>
+    <div class="card-body">
+      <dl class="row">
+        <dt class="col-sm-4">username</dt>
+        <dd class="col-sm-8">{{ user.username }}</dd>
+
+        <dt class="col-sm-4">email</dt>
+        <dd class="col-sm-8">{{ user.email }}</dd>
+
+        <dt class="col-sm-4">Profession</dt>
+        <dd class="col-sm-8">{{ user.profession }}</dd>
+
+        <dt class="col-sm-4">Phone number</dt>
+        <dd class="col-sm-8">{{ user.phone_number }}</dd>
+
+        <dt class="col-sm-4">city</dt>
+        <dd class="col-sm-8">{{ user.city }}</dd>
+
+        <dt class="col-sm-4">Married</dt>
+        <dd class="col-sm-8">{{ user.wife }}</dd>
+
+        <dt class="col-sm-4">kids</dt>
+        <dd class="col-sm-8">{{ user.kids }}</dd>
+
+        <dt class="col-sm-4">Joined</dt>
+        <dd class="col-sm-8">{{ user.date_joined|date:"F j, Y" }}</dd>
+      </dl>
+      <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary">Edit Profile</a>
+    </div>
+    <a href="{% url 'change_password' %}" class="btn btn-outline-warning">Change Password</a>
+
+  </div>
+</div>
+{% endblock %}

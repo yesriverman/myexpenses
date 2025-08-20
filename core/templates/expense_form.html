@@ -1,0 +1,46 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+
+    <!-- Your page content here -->
+<h2>{% if form.instance.pk %}Edit Expense{% else %}Create Expense{% endif %}</h2>
+<form method="post">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="id_group">Group</label>
+    {{ form.group }}
+  </div>
+  <div class="form-group">
+    <label for="id_label">Label</label>
+    {{ form.label }}
+  </div>
+  <div class="form-group">
+    <label for="id_amount">Amount</label>
+    {{ form.amount }}
+  </div>
+  <div class="form-group">
+    <label for="id_date">Date</label>
+    {{ form.date }}
+  </div>
+  <button type="submit" class="btn btn-success">Save</button>
+  <a href="{% url 'expense_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+
+<script>
+  document.getElementById('id_group').addEventListener('change', function() {
+    this.form.submit();  // reload form with updated label choices
+  });
+</script>
+
+
+    {% comment %} <h2>Add Expense</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-danger">Save Expense</button>
+    </form> {% endcomment %}
+    <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+{% endblock %}
+

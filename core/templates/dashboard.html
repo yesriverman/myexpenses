@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+    <!-- Your page content here -->
+{% load i18n %}
+<h1>{% trans "Dashboard" %}</h1>
+{% if tips %}
+  <div class="alert alert-info">
+    <h5>Smart Tips 💡</h5>
+    <ul>
+      {% for tip in tips %}
+        <li>{{ tip }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+
+
+    <h2>Monthly Summary</h2>
+
+    <div class="mb-4">
+        <p><strong>Total Income:</strong> {{ total_income }} MAD</p>
+        <p><strong>Total Expenses:</strong> {{ total_expense }} MAD</p>
+        <p><strong>Balance:</strong> {{ total_income|floatformat:2|add:"-total_expense"|floatformat:2 }} MAD</p>
+    </div>
+
+    <h4>Budget by Label</h4>
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Label</th>
+                <th>Expected Monthly</th>
+                <th>Actual Spent</th>
+                <th>Difference</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in label_data %}
+            <tr>
+                <td>{{ item.label }}</td>
+                <td>{{ item.expected }}</td>
+                <td>{{ item.actual }}</td>
+                <td class="{% if item.difference < 0 %}text-danger{% else %}text-success{% endif %}">
+                    {{ item.difference }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'group_create' %}" class="btn btn-outline-primary">Add Group</a>
+    <a href="{% url 'label_create' %}" class="btn btn-outline-success">Add Label</a>
+
+    <a href="{% url 'add_income' %}" class="btn btn-primary">Add Income</a>
+    <a href="{% url 'expense_create' %}" class="btn btn-danger">Add Expense</a>
+    <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+{% endblock %}

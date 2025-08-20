@@ -1,0 +1,31 @@
+<form method="post" action="{% url 'verify_otp' %}">
+  {% csrf_token %}
+  <input type="hidden" name="phone_number" value="{{ phone }}">
+  <label for="otp">Enter OTP:</label>
+  <input type="text" name="otp" required>
+  <button type="submit">Verify</button>
+  {% if error %}
+    <p style="color:red;">{{ error }}</p>
+  {% endif %}
+</form>
+
+
+
+{% comment %} <form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="phone_number" value="{{ phone }}">
+  <label>Enter OTP:</label>
+  <input type="text" name="otp" required>
+  <button type="submit">Verify</button>
+  {% if error %}<p style="color:red;">{{ error }}</p>{% endif %}
+</form> {% endcomment %}
+{% comment %} <form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="phone_number" value="{{ phone }}">
+  <label for="otp">Enter OTP:</label>
+  <input type="text" name="otp" required>
+  <button type="submit">Verify</button>
+  {% if error %}
+    <p style="color:red;">{{ error }}</p>
+  {% endif %}
+</form> {% endcomment %}

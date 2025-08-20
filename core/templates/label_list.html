@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}My Labels{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-4">📂 My Expense Labels</h2>
+    <a class="btn btn-primary mb-3" href="{% url 'label_create' %}">Add New Label</a>
+</div>
+
+<div class="accordion" id="labelAccordion">
+  {% for group in groups %}
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="heading{{ group.id }}">
+        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse{{ group.id }}"
+                aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                aria-controls="collapse{{ group.id }}">
+          {{ group.name }}
+        </button>
+
+      </h2>
+      <div>
+      <a href="{% url 'move_group_up' group.pk %}" class="btn btn-sm btn-outline-secondary me-1">⬆️</a>
+      <a href="{% url 'move_group_down' group.pk %}" class="btn btn-sm btn-outline-secondary">⬇️</a>
+    </div>
+      <div id="collapse{{ group.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+           aria-labelledby="heading{{ group.id }}" data-bs-parent="#labelAccordion">
+        <div class="accordion-body">
+          <ul class="list-group">
+            {% for label in group.labels.all %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ label.name }}
+                <td>
+                <a href="{% url 'label_edit' label.id %}" class="btn btn-sm btn-primary">Edit</a>
+                <a href="{% url 'label_delete' label.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+                <div>
+                  <a href="{% url 'label_move_up' label.pk %}" class="btn btn-sm btn-outline-secondary me-1">⬆️</a>
+                  <a href="{% url 'label_move_down' label.pk %}" class="btn btn-sm btn-outline-secondary">⬇️</a>
+                </div>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">No labels in this group.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+
+
+
+{% for group in groups %}
+  <div class="card mb-2">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>{{ group.name }}</span>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#group-{{ group.id }}">
+        Toggle
+      </button>
+    </div>
+    <div id="group-{{ group.id }}" class="collapse show">
+      <ul class="list-group list-group-flush">
+        {% for label in group.labels.all %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ label.name }}
+            <div>
+              <a href="{% url 'label_move_up' label.pk %}" class="btn btn-sm btn-outline-secondary me-1">⬆️</a>
+              <a href="{% url 'label_move_down' label.pk %}" class="btn btn-sm btn-outline-secondary">⬇️</a>
+            </div>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No labels in this group.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endfor %}
+
+
+
+
+{% comment %} {% for group in groups %}
+  <h5 class="mt-4">{{ group.name }}</h5>
+  <ul class="list-group mb-3">
+    {% for label in group.labels.all %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ label.name }}
+        <div>
+          <a href="{% url 'label_move_up' label.pk %}" class="btn btn-sm btn-outline-secondary me-1">⬆️</a>
+          <a href="{% url 'label_move_down' label.pk %}" class="btn btn-sm btn-outline-secondary">⬇️</a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">No labels in this group.</li>
+    {% endfor %}
+  </ul>
+{% endfor %} {% endcomment %}
+
+
+
+
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Created</th>
+            <th>Expected Monthly</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for label in labels %}
+        <tr>
+            <td>{{ label.name }}</td>
+            <td>{{ label.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ label.expected_monthly }}</td>
+            <td>
+                <a href="{% url 'label_edit' label.id %}" class="btn btn-sm btn-primary">Edit</a>
+                <a href="{% url 'label_delete' label.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+            
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No labels found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<!-- Button to trigger modal -->
+<button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addLabelModal">
+  ➕ Add New Label
+</button>
+<!-- Modal -->
+<div class="modal fade" id="addLabelModal" tabindex="-1" aria-labelledby="addLabelModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{% url 'label_list' %}">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addLabelModalLabel">Add New Label</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="labelName" class="form-label">Group</label>
+            <input type="text" class="form-control" id="labelName" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label for="labelGroup" class="form-label">Label Name</label>
+            <input type="text" class="form-control" id="labelGroup" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label for="expectedMonthly" class="form-label">Expected Monthly</label>
+            <input type="number" class="form-control" id="expectedMonthly" name="expected_monthly" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+
+{% endblock %}
+
+
+
+{% comment %} {% extends 'base.html' %}
+{% block title %}My labels{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    
+<h2 class="mb-4">📂 My Expense labels</h2>
+<a class="btn btn-primary mb-3" href="{% url 'add_label' %}">Add New label</a>
+</div>
+
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for label in labels %}
+
+<tr>
+    <td>{{ label.name }}</td>
+    <td>{{ label.created_at|date:"Y-m-d H:i" }}</td>
+    
+    <td>{{ label.expected_monthly }}</td>
+
+        
+    <td>
+        <a href="{% url 'labels-by-label' label.id %}" class="btn btn-sm btn-outline-info">  View Labels
+        </a>
+    </td>
+</tr>
+
+
+       <tr>
+            <td>{{ label.name }}</td>
+            <td>{{ label.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2">No labels found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Button to trigger modal -->
+<button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addlabelModal">
+  ➕ Add New label
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="addlabelModal" tabindex="-1" aria-labelledby="addlabelModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{% url 'label_list' %}">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addlabelModalLabel">Add New label</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="labelName" class="form-label">label Name</label>
+            <input type="text" class="form-control" id="labelName" name="name" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %} {% endcomment %}
